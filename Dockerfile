@@ -5,6 +5,7 @@ RUN g++ -std=c++17 -O2 -Wall -Wextra -pedantic -pthread \
     -Iserver/include \
     server/main.cpp server/Graph.cpp server/PathFinder.cpp server/Traffic.cpp \
     server/Search.cpp server/MST.cpp server/FileManager.cpp \
+    -static-libstdc++ -static-libgcc \
     -o /city-sim-server
 
 FROM debian:bookworm-slim
