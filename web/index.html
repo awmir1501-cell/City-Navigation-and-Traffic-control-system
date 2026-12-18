@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Navigation and Traffic Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32">
+                        <path d="M7 25 14 8l5 11 6-12M7 25h18" />
+                        <circle cx="7" cy="25" r="2.5" />
+                        <circle cx="14" cy="8" r="2.5" />
+                        <circle cx="19" cy="19" r="2.5" />
+                        <circle cx="25" cy="7" r="2.5" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="eyebrow">COMSATS · WAH CAMPUS</p>
+                    <h1>City Navigation <span>&amp; Traffic Simulator</span></h1>
+                    <p class="brand-subtitle">Data Structures &amp; Algorithms semester project</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <span id="connection-status" class="connection-status" aria-live="polite">
+                    Connecting…
+                </span>
+                <button id="theme-toggle" class="icon-button" type="button" title="Toggle light theme">
+                    <span aria-hidden="true">☼</span>
+                    <span class="button-label">Light mode</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="workspace-grid">
+            <aside class="left-column">
+                <section class="panel-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">EDIT THE CITY</p>
+                            <h2>Map tools</h2>
+                        </div>
+                        <span class="step-number">01</span>
+                    </div>
+                    <label class="field-label" for="junction-name">Junction name</label>
+                    <input id="junction-name" class="text-input" maxlength="60" placeholder="e.g. University">
+                    <div class="tool-grid">
+                        <button id="add-junction" class="action-button primary" type="button">
+                            <span aria-hidden="true">＋</span> Place junction
+                        </button>
+                        <button id="add-road" class="action-button" type="button">
+                            <span aria-hidden="true">↗</span> Connect road
+                        </button>
+                        <button id="delete-junction" class="action-button danger" type="button">
+                            <span aria-hidden="true">−</span> Remove junction
+                        </button>
+                        <button id="delete-road" class="action-button danger" type="button">
+                            <span aria-hidden="true">×</span> Remove road
+                        </button>
+                        <button id="block-road" class="action-button wide" type="button">
+                            <span aria-hidden="true">⛔</span> Block / unblock road
+                        </button>
+                    </div>
+                    <button id="cancel-tool" class="text-button" type="button">Cancel current tool</button>
+                </section>
+
+                <section class="panel-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">ROUTE PLANNER</p>
+                            <h2>Find a route</h2>
+                        </div>
+                        <span class="step-number">02</span>
+                    </div>
+                    <label class="field-label" for="route-from">Start</label>
+                    <select id="route-from" class="text-input"></select>
+                    <label class="field-label" for="route-to">Destination</label>
+                    <select id="route-to" class="text-input"></select>
+                    <button id="find-routes" class="action-button primary full-width" type="button">
+                        Find both routes
+                    </button>
+                    <button id="check-connected" class="action-button full-width" type="button">
+                        Check connectivity (DFS)
+                    </button>
+                </section>
+
+                <section class="panel-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">LIVE SIMULATION</p>
+                            <h2>Traffic control</h2>
+                        </div>
+                        <span class="step-number">03</span>
+                    </div>
+                    <div class="sim-buttons">
+                        <button id="sim-start" class="action-button primary" type="button">Start</button>
+                        <button id="sim-stop" class="action-button" type="button">Pause</button>
+                    </div>
+                    <div class="sim-buttons">
+                        <button id="spawn-car" class="action-button" type="button">Spawn car</button>
+                        <button id="spawn-emergency" class="action-button emergency-button" type="button">
+                            🚑 Emergency
+                        </button>
+                    </div>
+                    <p id="sim-summary" class="muted-copy">Simulation stopped · 0 cars</p>
+                </section>
+
+                <section class="panel-card compact-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">MAP FILE</p>
+                            <h2>Save &amp; load</h2>
+                        </div>
+                    </div>
+                    <div class="tool-grid">
+                        <button id="save-map" class="action-button" type="button">Save map</button>
+                        <button id="load-map" class="action-button" type="button">Load saved</button>
+                        <button id="load-demo" class="action-button wide" type="button">Load demo city</button>
+                    </div>
+                </section>
+            </aside>
+
+            <section class="map-column panel-card" aria-labelledby="map-title">
+                <div class="map-heading">
+                    <div>
+                        <p class="section-kicker">INTERACTIVE GRAPH</p>
+                        <h2 id="map-title">City map</h2>
+                    </div>
+                    <div class="map-counts">
+                        <span><i class="legend-dot junction-dot"></i><b id="junction-count">0</b> junctions</span>
+                        <span><i class="legend-dot road-dot"></i><b id="road-count">0</b> roads</span>
+                    </div>
+                </div>
+                <div class="canvas-wrap">
+                    <canvas
+                        id="city-map"
+                        width="1000"
+                        height="600"
+                        tabindex="0"
+                        aria-label="Interactive city map. Use the map tools to add or remove junctions and roads."
+                    ></canvas>
+                    <div class="zoom-controls" aria-label="Map zoom controls">
+                        <button id="zoom-in" type="button" title="Zoom in">+</button>
+                        <button id="zoom-out" type="button" title="Zoom out">−</button>
+                        <button id="zoom-reset" type="button" title="Reset map view">⌂</button>
+                    </div>
+                    <span id="tool-hint" class="canvas-hint">Drag to pan · Scroll to zoom</span>
+                </div>
+                <div class="map-legend">
+                    <span><i class="legend-line shortest-line"></i>Shortest distance</span>
+                    <span><i class="legend-line fewest-line"></i>Fewest stops</span>
+                    <span><i class="legend-line mst-line"></i>Minimum spanning tree</span>
+                    <span><i class="legend-dot signal-dot"></i>Traffic signal</span>
+                </div>
+                <details class="matrix-details">
+                    <summary>Show adjacency matrix</summary>
+                    <p>-1 means no direct road; 0 is the diagonal. Blocked roads remain in the map matrix.</p>
+                    <pre id="matrix-data">[]</pre>
+                </details>
+            </section>
+
+            <aside class="right-column">
+                <section class="panel-card route-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">RESULTS</p>
+                            <h2>Route details</h2>
+                        </div>
+                        <button id="route-back" class="small-button" type="button" title="Restore previous route">
+                            ← Back
+                        </button>
+                    </div>
+                    <article class="route-result shortest-result">
+                        <div class="result-title">
+                            <span class="route-swatch shortest-swatch"></span>
+                            <h3>Shortest distance</h3>
+                        </div>
+                        <p id="shortest-details" class="result-copy">Choose two junctions and find routes.</p>
+                    </article>
+                    <article class="route-result fewest-result">
+                        <div class="result-title">
+                            <span class="route-swatch fewest-swatch"></span>
+                            <h3>Fewest stops</h3>
+                        </div>
+                        <p id="fewest-details" class="result-copy">BFS minimizes the number of roads.</p>
+                    </article>
+                    <div class="history-strip">
+                        <span class="history-icon" aria-hidden="true">↶</span>
+                        <span id="history-summary">No previous route</span>
+                    </div>
+                </section>
+
+                <section class="panel-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">JUNCTION INDEX</p>
+                            <h2>Search &amp; sort</h2>
+                        </div>
+                    </div>
+                    <div class="search-row">
+                        <input id="search-query" class="text-input" placeholder="Name or ID" aria-label="Search junction">
+                        <select id="search-sort" class="text-input sort-select" aria-label="Sort results">
+                            <option value="name">Name</option>
+                            <option value="id">ID</option>
+                        </select>
+                    </div>
+                    <div id="search-results" class="search-results">
+                        <p class="muted-copy">Search uses the junction BST.</p>
+                    </div>
+                </section>
+
+                <section class="panel-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">ALGORITHM TRACE</p>
+                            <h2>Algorithm info</h2>
+                        </div>
+                    </div>
+                    <p id="algorithm-name" class="algorithm-name">Graph + adjacency list and matrix</p>
+                    <p id="algorithm-complexity" class="complexity-copy">
+                        Vertices are junctions; weighted edges are roads.
+                    </p>
+                </section>
+
+                <section class="panel-card signal-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">SIGNAL NETWORK</p>
+                            <h2>Traffic signals</h2>
+                        </div>
+                        <span id="signal-count" class="count-pill">0</span>
+                    </div>
+                    <div id="signal-list" class="signal-list">
+                        <p class="muted-copy">Load a map to view signals.</p>
+                    </div>
+                </section>
+
+                <section class="panel-card mst-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">NETWORK DESIGN</p>
+                            <h2>Minimum spanning tree</h2>
+                        </div>
+                    </div>
+                    <button id="toggle-mst" class="action-button full-width" type="button">
+                        Show cheapest network
+                    </button>
+                    <p id="mst-summary" class="muted-copy">Kruskal + UnionFind</p>
+                </section>
+            </aside>
+        </main>
+
+        <footer class="statusbar">
+            <span class="status-led"></span>
+            <span id="next-action">Ready. Add junctions, connect roads, or load the demo city.</span>
+            <span class="statusbar-right">C++17 · Local server · No frameworks</span>
+        </footer>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+</body>
+</html>

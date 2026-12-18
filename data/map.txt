@@ -1,0 +1,27 @@
+CITYSIM 1
+9
+0 "North Gate" 120 100
+1 "Central Park" 400 120
+2 "University" 760 100
+3 "Market" 220 300
+4 "Hospital" 540 300
+5 "Airport" 880 340
+6 "Museum" 100 500
+7 "Stadium" 400 500
+8 "Old Town" 720 500
+15
+0 1 0
+1 2 0
+0 3 0
+1 3 0
+1 4 0
+2 4 0
+2 5 0
+3 4 0
+3 6 0
+3 7 0
+4 7 0
+4 8 0
+5 8 0
+6 7 0
+7 8 0

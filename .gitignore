@@ -1,0 +1,4 @@
+server/server.exe
+server/server-check.exe
+server/tests/test_data_structures.exe
+server/tests/test-map.tmp
