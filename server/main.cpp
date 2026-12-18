@@ -1,6 +1,8 @@
 #include <algorithm>
+#include <cerrno>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <mutex>
@@ -740,9 +742,27 @@ int main() {
         return 1;
     }
 
-    std::cout << "City Navigation Simulator: http://localhost:8080\n";
-    if (!server.listen("127.0.0.1", 8080)) {
-        std::cerr << "Error: could not start the server on port 8080.\n";
+    const char* configuredHost = std::getenv("HOST");
+    const std::string host = configuredHost != nullptr && configuredHost[0] != '\0'
+        ? configuredHost
+        : "127.0.0.1";
+    int port = 8080;
+    const char* configuredPort = std::getenv("PORT");
+    if (configuredPort != nullptr && configuredPort[0] != '\0') {
+        char* end = nullptr;
+        errno = 0;
+        const long parsedPort = std::strtol(configuredPort, &end, 10);
+        if (errno == ERANGE || end == configuredPort || *end != '\0'
+            || parsedPort < 1 || parsedPort > 65535) {
+            std::cerr << "Error: PORT must be an integer from 1 to 65535.\n";
+            return 1;
+        }
+        port = static_cast<int>(parsedPort);
+    }
+
+    std::cout << "City Navigation Simulator listening on " << host << ':' << port << '\n';
+    if (!server.listen(host.c_str(), port)) {
+        std::cerr << "Error: could not start the server on " << host << ':' << port << ".\n";
         return 1;
     }
     return 0;

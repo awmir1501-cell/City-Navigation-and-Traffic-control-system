@@ -81,6 +81,12 @@ The tasks compile with `-std=c++17 -Wall -Wextra -pedantic`; the server task als
 
 The server state is in memory except for the explicit map file save/load. Cars and signal queues reset when the map topology changes.
 
+## Deploy to Vercel
+
+The root `Dockerfile` builds and runs the C++ server in Vercel's Container Runtime. Import this repository into Vercel and deploy it; if Vercel does not select the Container framework automatically, set the project's Framework Preset to **Container**. The container listens on `0.0.0.0:80` by default. `HOST` and `PORT` can be overridden with environment variables.
+
+This deployment is suitable for a demo, not durable shared state: the graph and simulation live in server memory, and saved map changes are written to the container filesystem. Restarts or multiple instances can therefore lose or diverge state. The API also has no authentication, so anyone who can reach the deployment can change its map.
+
 ## Data structures and algorithms (viva reference)
 
 | Structure / algorithm | Where it is used | Complexity |

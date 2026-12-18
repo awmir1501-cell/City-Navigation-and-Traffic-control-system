@@ -1,0 +1,4 @@
+.git
+.vscode
+server/*.exe
+server/tests/
