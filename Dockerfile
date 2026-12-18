@@ -8,7 +8,7 @@ RUN g++ -std=c++17 -O2 -Wall -Wextra -pedantic -pthread \
     -static-libstdc++ -static-libgcc \
     -o /city-sim-server
 
-FROM debian:bookworm-slim
+FROM gcc:14-bookworm
 WORKDIR /app
 COPY --from=build /city-sim-server ./server
 COPY data/ ./data/
